@@ -1,0 +1,15 @@
+# local-only notes (project log, decisions, infra) - never published
+docs/
+
+# large or generated files
+artifacts/
+runs/
+data/
+*.pt
+*.npy
+*.npz
+*.wbin
+
+__pycache__/
+*.pyc
+.venv/
