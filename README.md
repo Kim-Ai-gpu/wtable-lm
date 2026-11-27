@@ -27,44 +27,43 @@ with the MLP widened to match the parameter count (103.34M vs 103.25M).
 
 ### Pretraining (10B tokens each)
 
-FineWeb-Edu test BPB on 2,000 held-out documents, with context 1024, normalised by bytes.
+FineWeb-Edu test perplexity (PPL) on 2,000 held-out documents, with context 1024 (both models use the same BPE-32k tokenizer).
 
-| model | params | test BPB |
+| model | params | test PPL |
 |---|---|---|
-| **T (tables)** | 103.25M + 8 GB tables | **0.8908** |
-| B (no tables) | 103.34M | 0.9177 |
-| Qwen3.5-0.8B (reference) | 752M | 0.8985 |
+| **T (tables)** | 103.25M + 8 GB tables | **16.43** |
+| B (no tables) | 103.34M | 17.88 |
 
 Zero-shot benchmarks with lm-eval 0.4.13. We report acc_norm where the task has it and acc otherwise.
 
-| task | T | B | T − B | Qwen3.5-0.8B |
-|---|---|---|---|---|
-| SciQ | 77.3 | 73.9 | +3.4 | 86.6 |
-| ARC-Easy | 51.1 | 51.3 | −0.3 | 61.6 |
-| PIQA | 65.1 | 63.5 | +1.5 | 69.4 |
-| HellaSwag | 36.5 | 35.8 | +0.7 | 49.6 |
-| WinoGrande | 50.7 | 50.4 | +0.3 | 57.8 |
-| OpenBookQA | 31.2 | 31.2 | 0.0 | 31.2 |
-| BLiMP | 80.9 | 80.1 | +0.7 | – |
-| ART | 56.5 | 54.0 | +2.5 | – |
-| CSQA (cloze) | 31.7 | 29.7 | +2.0 | – |
-| CBT-NE | 80.2 | 78.6 | +1.6 | – |
-| **mean** | **56.11** | 54.87 | **+1.24** | |
+| task | T | B | T − B |
+|---|---|---|---|
+| SciQ | 77.3 | 73.9 | +3.4 |
+| ARC-Easy | 51.1 | 51.3 | −0.3 |
+| PIQA | 65.1 | 63.5 | +1.5 |
+| HellaSwag | 36.5 | 35.8 | +0.7 |
+| WinoGrande | 50.7 | 50.4 | +0.3 |
+| OpenBookQA | 31.2 | 31.2 | 0.0 |
+| BLiMP | 80.9 | 80.1 | +0.7 |
+| ART | 56.5 | 54.0 | +2.5 |
+| CSQA (cloze) | 31.7 | 29.7 | +2.0 |
+| CBT-NE | 80.2 | 78.6 | +1.6 |
+| **mean** | **56.11** | 54.87 | **+1.24** |
 
 ### Continual knowledge editing (WikiBigEdit T1, 10,000 sequential edits)
 
 Facts are edited one batch of 100 after another, up to 10,000. Each method's hyperparameters were chosen on a
 separate 500-fact dev split. Scoring is greedy generation with SQuAD-normalised exact match. *loc keep* is the share
-of unrelated questions whose answer did not change. *ΔBPB* is the change in FineWeb-Edu val BPB.
+of unrelated questions whose answer did not change. *ΔPPL* is the change in FineWeb-Edu val perplexity (before editing: 17.20 for T, 18.63 for B).
 
-| method (after 10,000 edits) | update EM | rephrase EM | persona EM | loc keep | ΔBPB | dev-9 avg |
+| method (after 10,000 edits) | update EM | rephrase EM | persona EM | loc keep | ΔPPL | dev-9 avg |
 |---|---|---|---|---|---|---|
-| **T + edit layer (proposed)** | **99.9** | **97.4** | **89.9** | **98.2** | **+0.000007** | **51.68** |
-| T, full fine-tuning | 34.3 | 23.8 | 17.6 | 0.0 | +0.80 | 41.47 |
-| T, rules written into the tables | 4.8 | 2.1 | 0.8 | 0.3 | +0.07 | 50.03 |
-| B, full fine-tuning | 36.3 | 27.4 | 16.8 | 0.4 | +1.07 | 39.23 |
-| B, LoRA | 23.9 | 16.0 | 9.4 | 0.4 | +1.36 | 33.07 |
-| B, LoRA merged after each batch | 22.6 | 15.5 | 8.6 | 0.5 | +2.22 | 29.96 |
+| **T + edit layer (proposed)** | **99.9** | **97.4** | **89.9** | **98.2** | **+0.0004** | **51.68** |
+| T, full fine-tuning | 34.3 | 23.8 | 17.6 | 0.0 | +202.7 | 41.47 |
+| T, rules written into the tables | 4.8 | 2.1 | 0.8 | 0.3 | +4.29 | 50.03 |
+| B, full fine-tuning | 36.3 | 27.4 | 16.8 | 0.4 | +527.4 | 39.23 |
+| B, LoRA | 23.9 | 16.0 | 9.4 | 0.4 | +1,386 | 33.07 |
+| B, LoRA merged after each batch | 22.6 | 15.5 | 8.6 | 0.5 | +20,899 | 29.96 |
 
 dev-9 is the mean accuracy over 9 development tasks. Before editing it is 51.69 for T and 51.33 for B. With the edit
 layer, T scores 51.68 after 10,000 edits, because one ART question changed.
@@ -73,7 +72,7 @@ layer, T scores 51.68 after 10,000 edits, because one ART question changed.
   fact on a T4.
 - Weight-based editing behaves the same on T and B. Facts go in, but language modelling degrades.
 - The selected gate is the raw cosine (tau 0.93) with no centring, so it needs no statistics of the prompt template.
-  On dev it had the best score and did not fire once on the 300 FineWeb-Edu validation documents of the BPB check.
+  On dev it had the best score and did not fire once on the 300 FineWeb-Edu validation documents of the perplexity check.
   The best centred configuration fired 66 times there. After all 10,000 stream edits it fires 65 times on 2,000
   validation documents.
 - **Scope.** The edit layer uses T's final hidden state but does not read or write the tables. It also runs on B without
@@ -100,10 +99,9 @@ wtable/                 all model / training / evaluation code (flat modules, ru
   train_fw.py             trainer (single GPU, DDP, or TPU via torch_xla); --no-tables = baseline B
   compile_fw.py           phase 0: splits, BPE-32k tokenizer, PPMI/SVD-128 geometry, 1B-token pilot tables
   compile_scale_tpu.py    phase 1: C++/OpenMP map-reduce compiler for the 8 GB, 31.8B-token tables
-  eval_common.py          byte-exact BPB packing ([eos] + doc + [eos], stride = context)
+  eval_common.py          document packing and perplexity evaluation ([eos] + doc + [eos], stride = context)
   lm_eval_wfw.py          lm-eval model wrapper ("wfw") for T and B
-  eval_wfw_job.py         test BPB + benchmark runner
-  eval_bpb_hf.py          the same BPB protocol for Hugging Face models (Qwen reference)
+  eval_wfw_job.py         test perplexity + benchmark runner
   edit_overlay.py         the training-free edit layer
   edit_wbe.py             WikiBigEdit continual-editing harness (edit layer, FT, LoRA, LoRA-merge, table rules)
   test_local_smoke.py     CPU/GPU smoke tests (hash parity, causality, document isolation, KV cache, rule hot-swap)
@@ -170,10 +168,10 @@ METHOD=overlay WEIGHTS=runs/train_B MODEL=B ART=assets bash scripts/edit.sh   # 
 
 Every run first selects hyperparameters on the dev split, then runs the 10,000-fact stream with the selected
 configuration. For the edit layer, the 500 dev facts are shuffled among 9,500 unscored distractor edits, so the dev
-split sees as many same-subject collisions as the stream. A configuration is only eligible if it raises val BPB by at
-most 0.002. If none qualifies, the highest dev score is selected anyway. This happened for every weight-editing
-method on both T and B, since no fine-tuning or LoRA configuration stayed within the bound. The smallest increase
-was +0.0022.
+split sees as many same-subject collisions as the stream. A configuration is only eligible if it raises val perplexity
+by at most 0.63% (+0.107 PPL on T, +0.115 on B). If none qualifies, the highest dev score is selected anyway. This
+happened for every weight-editing method on both T and B, since no fine-tuning or LoRA configuration stayed within
+the bound. The smallest increase was +0.69% (+0.126 PPL on B).
 
 The paper runs used Kaggle T4 GPUs (fp16) for all evaluation and editing. In fp16, B needs its MLP down-projection
 in fp32 (`ReLU2MLP.fp16_safe`, applied automatically) to avoid overflow.
