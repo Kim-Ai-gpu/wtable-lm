@@ -1,5 +1,8 @@
 # A Language Model Architecture Whose Initial Weights an LLM Can Write as Code
 
+**Paper:** [preprints.org/manuscript/202611.3172](https://www.preprints.org/manuscript/202611.3172)
+(DOI [10.20944/preprints202611.3172.v1](https://doi.org/10.20944/preprints202611.3172.v1)) · [Citation](#citation)
+
 Most of this model's weights are produced by a program, not by gradient descent. An 8 GB bank of sparse tables is
 over 97% of the model's stored bytes (7.96 GiB, against about 0.2 GB of network weights). A compiler computes it
 before training starts, and it stays frozen during training. An LLM designed the compiler. It chose the 18
@@ -213,3 +216,18 @@ The T and B weights (about 200 MB each) and the 8 GB table bank are not released
   `assets/val_docs.jsonl` and `assets/test_docs.jsonl` are 2,000 documents each from it.
 - Editing data: [WikiBigEdit](https://huggingface.co/datasets/lukasthede/WikiBigEdit) T1 (Apache-2.0).
 - Code: MIT (see `LICENSE`).
+
+## Citation
+
+```bibtex
+@article{202611.3172,
+	doi = {10.20944/preprints202611.3172.v1},
+	url = {https://doi.org/10.20944/preprints202611.3172.v1},
+	year = 2026,
+	month = {November},
+	publisher = {Preprints},
+	author = {Youngseong Kim},
+	title = {A Language Model Architecture Whose Initial Weights an LLM Can Write as Code},
+	journal = {Preprints}
+}
+```

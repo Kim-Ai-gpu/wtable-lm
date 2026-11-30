@@ -13,3 +13,6 @@ data/
 __pycache__/
 *.pyc
 .venv/
+
+# blog-style project page (deployed separately to Cloudflare Pages, not to GitHub Pages)
+site/
